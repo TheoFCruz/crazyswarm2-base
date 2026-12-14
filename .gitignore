@@ -3,3 +3,6 @@ log/
 build/
 
 __pycache__/
+
+# cloned by setup.sh in the dev container
+ros2_ws/src/crazyswarm2/

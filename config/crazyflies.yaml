@@ -98,8 +98,8 @@ all:
     colAv:
       enable: 1
       ellipsoidX: 0.15
-      ellipsoidX: 0.15
-      ellipsoidX: 0.3
+      ellipsoidY: 0.15
+      ellipsoidZ: 0.3
     commander:
       enHighLevel: 1
     stabilizer:
