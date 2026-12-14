@@ -3,6 +3,7 @@ x-common: &common
   image: crazyswarm2:jazzy
   network_mode: host
   ipc: host
+  stop_signal: SIGINT                 # ros2 launch (PID 1) ignores SIGTERM
   env_file: .env
   environment: &common-env
     FASTDDS_BUILTIN_TRANSPORTS: UDPv4   # no shared memory between root container and host user

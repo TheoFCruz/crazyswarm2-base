@@ -85,8 +85,9 @@ RUN source /opt/ros/${ROS_DISTRO}/setup.bash && \
     colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release && \
     rm -rf build log
 
-# venv packages (cflib, rowan, firmware bindings) visible to the ROS python nodes
-ENV PYTHONPATH=/root/.ros_venv/lib/python3.12/site-packages
+# venv packages (cflib, rowan) visible to the ROS python nodes; the firmware
+# bindings are an editable install (.pth), which PYTHONPATH does not process
+ENV PYTHONPATH=/root/.ros_venv/lib/python3.12/site-packages:/root/crazyflie-firmware/build
 
 # `ros2` on PATH for `docker compose exec <service> ros2 ...`
 RUN printf '#!/bin/bash\nsource /opt/ros/%s/setup.bash\nsource %s/install/setup.bash\nexec /opt/ros/%s/bin/ros2 "$@"\n' \
