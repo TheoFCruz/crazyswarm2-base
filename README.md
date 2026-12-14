@@ -68,9 +68,14 @@ The Crazyradio is passed through as `/dev/bus/usb`, with a cgroup rule so it can
 
 ### Simulation
 
+Stop the hardware service first, and always name the `sim` service:
+
 ```bash
+docker compose down
 docker compose --profile sim up sim     # add -d to run in the background
 ```
+
+`docker compose --profile sim up` without a service name also starts `swarm`. Two `crazyflie_server`s then share the ROS domain: the TF of real and simulated drones get mixed, and `all/takeoff` (from teleop or your scripts) reaches the real drones too.
 
 This forces `BACKEND=sim`. The simulator settings (`sim.backend`, `sim.controller`, ...) come from `config/server.yaml`. Test it with the upstream example:
 

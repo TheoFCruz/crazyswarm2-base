@@ -28,6 +28,8 @@ services:
     environment:
       <<: *common-env
       BACKEND: sim
+    devices:
+      - /dev/input:/dev/input           # joystick, only needed for TELEOP=True
 
   # development container: empty workspace, build crazyswarm2 with setup.sh
   dev:
