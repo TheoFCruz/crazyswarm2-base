@@ -12,7 +12,7 @@ crazyswarm2-base/
 │   ├── motion_capture.yaml
 │   ├── teleop.yaml
 │   └── config.rviz
-├── .env                     # BACKEND, ROS_DOMAIN_ID, RVIZ, TELEOP, ...
+├── .env_example             # copy to .env (git-ignored): BACKEND, ROS_DOMAIN_ID, ...
 ├── docker/
 │   ├── Dockerfile           # targets: crazyswarm2-base (dev) and runtime (service)
 │   ├── entrypoint.sh
@@ -31,6 +31,7 @@ crazyswarm2-base/
 ```bash
 git clone https://github.com/TheoFCruz/crazyswarm2-base.git
 cd crazyswarm2-base
+cp .env_example .env        # local settings, not versioned
 docker compose build        # compiles Crazyswarm2 inside the image, takes a while
 ```
 
@@ -54,6 +55,8 @@ docker compose down
 ```
 
 ### `.env`
+
+`.env` is git-ignored, so local settings (and any future API keys or credentials) never get committed. Start from `.env_example`, and add new variables there with a safe default.
 
 | Variable        | Default | Meaning |
 |-----------------|---------|---------|
