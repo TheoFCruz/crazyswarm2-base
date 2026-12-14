@@ -75,6 +75,14 @@ RUN git clone --recursive https://github.com/IMRCLab/crazyswarm2 ${CRAZYSWARM2_W
     git -C ${CRAZYSWARM2_WS}/src/crazyswarm2 checkout ${CRAZYSWARM2_REF} && \
     git -C ${CRAZYSWARM2_WS}/src/crazyswarm2 submodule update --init --recursive
 
+# motion_capture_tracking from source: the apt release (1.0.9) bundles a
+# libmotioncapture that joins the Optitrack multicast group on a hardcoded
+# interface (141.23.110.162), failing with ENODEV anywhere else
+ARG MOCAP_TRACKING_REF=64d3af2456e534cd5e587b98ef2f15dd8ad35e8c
+RUN git clone --recursive https://github.com/IMRCLab/motion_capture_tracking ${CRAZYSWARM2_WS}/src/motion_capture_tracking && \
+    git -C ${CRAZYSWARM2_WS}/src/motion_capture_tracking checkout ${MOCAP_TRACKING_REF} && \
+    git -C ${CRAZYSWARM2_WS}/src/motion_capture_tracking submodule update --init --recursive
+
 RUN apt-get update && rosdep update --rosdistro ${ROS_DISTRO} && \
     rosdep install --from-paths ${CRAZYSWARM2_WS}/src --ignore-src -r -y && \
     apt-get install -y ros-${ROS_DISTRO}-joy && \

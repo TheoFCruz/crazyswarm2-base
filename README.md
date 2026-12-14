@@ -129,3 +129,5 @@ The service image builds the commit in `CRAZYSWARM2_REF` (see `docker/Dockerfile
 ```bash
 docker compose build --build-arg CRAZYSWARM2_REF=<commit-or-tag>
 ```
+
+`motion_capture_tracking` is also built from source, pinned by `MOCAP_TRACKING_REF`, because the apt release 1.0.9 cannot join the Optitrack multicast group outside the upstream lab.
