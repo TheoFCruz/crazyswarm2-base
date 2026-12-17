@@ -1,24 +1,62 @@
+x-common: &common
+  build:
+    context: .
+    dockerfile: docker/Dockerfile
+    target: runtime
+    args: { ROS_DISTRO: "${ROS_DISTRO:-jazzy}" }
+  image: crazyswarm2:${ROS_DISTRO:-jazzy}
+  network_mode: host
+  ipc: host
+  stop_signal: SIGINT                 # ros2 launch (PID 1) ignores SIGTERM
+  env_file: .env
+  environment: &common-env
+    FASTDDS_BUILTIN_TRANSPORTS: UDPv4   # no shared memory between root container and host user
+    DISPLAY: ${DISPLAY:-}               # only needed for RVIZ=True
+  volumes:
+    - ./config:/config:ro
+    - /tmp/.X11-unix:/tmp/.X11-unix:ro  # only needed for RVIZ=True
+
 services:
-  crazyswarm2-base:
-    build: 
-      context: ./
-      target: crazyswarm2-base
-    container_name: crazyswarm2-base
+  swarm:
+    <<: *common
+    devices:
+      - /dev/bus/usb:/dev/bus/usb
+      - /dev/input:/dev/input           # joystick, only needed for TELEOP=True
+    device_cgroup_rules:
+      - 'c 189:* rmw'                   # allows replugging the Crazyradio
+    restart: unless-stopped
+
+  sim:
+    <<: *common
+    profiles: [sim]
     environment:
-      - DISPLAY=${DISPLAY}
-      - FASTDDS_BUILTIN_TRANSPORTS=UDPv4
+      <<: *common-env
+      BACKEND: sim
+    devices:
+      - /dev/input:/dev/input           # joystick, only needed for TELEOP=True
+
+  # development container: empty workspace, build crazyswarm2 with setup.sh
+  dev:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: crazyswarm2-base
+      args: { ROS_DISTRO: "${ROS_DISTRO:-jazzy}" }
+    image: crazyswarm2:${ROS_DISTRO:-jazzy}-dev
+    profiles: [dev]
+    container_name: crazyswarm2-dev
+    network_mode: host
+    ipc: host
+    env_file: .env
+    environment:
+      <<: *common-env
     volumes:
       - /tmp/.X11-unix:/tmp/.X11-unix
       - ./ros2_ws:/root/ros2_ws
+      - ./config:/config
+      - ./docker/swarm.launch.py:/root/swarm.launch.py:ro
     devices:
+      - /dev/bus/usb:/dev/bus/usb
       - /dev/input:/dev/input
-      - /dev/dri:/dev/dri
-    network_mode: "host"
-    ipc: host
-    # deploy:
-    #   resources:
-    #     reservations:
-    #       devices:
-    #         - driver: nvidia
-    #           count: all
-    #           capabilities: [gpu]
+    device_cgroup_rules:
+      - 'c 189:* rmw'
