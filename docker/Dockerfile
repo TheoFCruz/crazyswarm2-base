@@ -1,5 +1,8 @@
+# ROS 2 distro: jazzy (Ubuntu 24.04) or humble (Ubuntu 22.04)
+ARG ROS_DISTRO=jazzy
+
 # ROS2 desktop full base image with additional linux utils
-FROM osrf/ros:jazzy-desktop-full AS ros2-base
+FROM osrf/ros:${ROS_DISTRO}-desktop-full AS ros2-base
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update
 RUN apt-get install -y \
@@ -47,7 +50,7 @@ RUN python3 -m venv /root/.ros_venv && \
    lark-parser
 
 # add source to bashrc
-RUN echo "source /opt/ros/jazzy/setup.bash" >> /root/.bashrc && \
+RUN echo "source /opt/ros/${ROS_DISTRO}/setup.bash" >> /root/.bashrc && \
     echo "source /root/.ros_venv/bin/activate" >> /root/.bashrc
 
 # build firmware python bindings
@@ -94,8 +97,10 @@ RUN source /opt/ros/${ROS_DISTRO}/setup.bash && \
     rm -rf build log
 
 # venv packages (cflib, rowan) visible to the ROS python nodes; the firmware
-# bindings are an editable install (.pth), which PYTHONPATH does not process
-ENV PYTHONPATH=/root/.ros_venv/lib/python3.12/site-packages:/root/crazyflie-firmware/build
+# bindings are an editable install (.pth), which PYTHONPATH does not process.
+# The symlink hides the python version (3.12 on jazzy, 3.10 on humble).
+RUN ln -s /root/.ros_venv/lib/python3.* /root/.ros_venv/lib/python3
+ENV PYTHONPATH=/root/.ros_venv/lib/python3/site-packages:/root/crazyflie-firmware/build
 
 # `ros2` on PATH for `docker compose exec <service> ros2 ...`
 RUN printf '#!/bin/bash\nsource /opt/ros/%s/setup.bash\nsource %s/install/setup.bash\nexec /opt/ros/%s/bin/ros2 "$@"\n' \

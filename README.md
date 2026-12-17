@@ -1,6 +1,6 @@
 # crazyswarm2-base
 
-A Docker service for the [Crazyswarm2](https://github.com/IMRCLab/crazyswarm2) server on ROS 2 Jazzy.
+A Docker service for the [Crazyswarm2](https://github.com/IMRCLab/crazyswarm2) server on ROS 2 Jazzy or Humble.
 
 The image ships Crazyswarm2 already compiled. You only edit the files in `config/` and run `docker compose up -d`. The server starts with those configs, and its topics and services are visible on the host (`/cf_0/pose`, `/all/takeoff`, ...).
 
@@ -61,6 +61,7 @@ docker compose down
 | Variable        | Default | Meaning |
 |-----------------|---------|---------|
 | `BACKEND`       | `cpp`   | `cpp`, `cflib` or `sim` |
+| `ROS_DISTRO`    | `jazzy` | `jazzy` or `humble`, see [ROS 2 Humble](#ros-2-humble) |
 | `ROS_DOMAIN_ID` | `0`     | must match the host |
 | `RVIZ`          | `False` | start RViz (see below) |
 | `TELEOP`        | `False` | start `teleop` + `joy_node`. Off by default because `joy_node` reads `/dev/input` and can fight with cfclient on the host |
@@ -100,7 +101,7 @@ The container uses `network_mode: host` and `FASTDDS_BUILTIN_TRANSPORTS=UDPv4`. 
 
 On the host you need:
 
-- ROS 2 Jazzy (or at least the same RMW, Fast DDS by default)
+- ROS 2 of the same distro as the image (`ROS_DISTRO`), or at least the same RMW (Fast DDS by default)
 - the same `ROS_DOMAIN_ID` as in `.env`
 - `crazyflie_interfaces` installed, for the custom messages and services
 
@@ -117,9 +118,22 @@ colcon build --packages-select crazyflie_interfaces
 
 Your own controllers (for example a swarm controller written with `crazyflie_py`) can run on the host or in another container. They talk to the server only through topics and services, so they need `crazyflie_interfaces` and `crazyflie_py`, plus the same domain ID.
 
+## ROS 2 Humble
+
+The same files build a Humble image (Ubuntu 22.04). Set the distro in `.env` and rebuild:
+
+```bash
+ROS_DISTRO=humble
+```
+```bash
+docker compose build
+```
+
+The image is tagged `crazyswarm2:humble` (`crazyswarm2:humble-dev` for the dev target), so Jazzy and Humble images can coexist; the services run whichever `ROS_DISTRO` selects. Everything else (configs, `swarm.launch.py`, `motion_capture_tracking` built from source) is the same.
+
 ## Development container
 
-The `crazyswarm2-base` target is the old development image: ROS 2 Jazzy, the Python venv (`cflib`, `rowan`, firmware bindings) and an empty workspace mounted from `./ros2_ws`.
+The `crazyswarm2-base` target is the old development image: ROS 2 (`ROS_DISTRO`), the Python venv (`cflib`, `rowan`, firmware bindings) and an empty workspace mounted from `./ros2_ws`.
 
 ```bash
 docker compose --profile dev up -d dev

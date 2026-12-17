@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-source /opt/ros/jazzy/setup.bash
+source /opt/ros/${ROS_DISTRO}/setup.bash
 source /opt/crazyswarm2_ws/install/setup.bash
 source /root/.ros_venv/bin/activate
 
